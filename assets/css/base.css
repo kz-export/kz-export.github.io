@@ -253,6 +253,7 @@ body > main { flex: 1 0 auto; width: 100%; }
 body > .site-footer { flex-shrink: 0; }
 /* Семь пунктов меню помещаются в одну строку: длинные названия переносятся на две строки */
 @media (min-width: 981px) { .nav a { padding: 8px 11px; } }
+@media (min-width: 981px) and (max-width: 1140px) { .nav { gap: 0; } .nav a { padding: 8px 6px; font-size: 13px; } }
 .site-footer__note + .site-footer__copy { border-top: 0; padding-top: 6px; }
 
 /* ---------- Всплывающие подсказки (assets/js/hints.js, атрибут data-hint) ---------- */

@@ -9,6 +9,7 @@
 .hw { background: var(--white); border-radius: var(--r-lg); padding: 26px 30px; box-shadow: var(--shadow-sm); scroll-margin-top: 90px; }
 .hw h2 { display: flex; align-items: center; gap: 12px; font-size: 21px; margin-bottom: 12px; }
 .hw h2 span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--green); color: #fff; font-size: 15px; flex: none; }
+.hw h3 { font-size: 17px; margin: 22px 0 8px; scroll-margin-top: 100px; }
 .hw p, .hw li, .hw dd { color: var(--muted); line-height: 1.65; }
 .hw p + p, .hw p + ul, .hw ul + p { margin-top: 8px; }
 .hw ol, .hw ul { padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
