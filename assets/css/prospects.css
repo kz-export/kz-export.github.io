@@ -168,3 +168,20 @@
 @media (max-width: 600px) {
   .pr-kpis, .pr-kpis--4 { grid-template-columns: 1fr; }
 }
+
+/* Критерии отбора: список в шапке и раскрывающийся блок */
+.hero-abcd { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; gap: 8px; }
+.hero-abcd li { display: flex; align-items: center; gap: 12px; line-height: 1.4; color: #fff; }
+.hero-abcd li > b { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: rgba(255, 255, 255, .16); font-size: 15px; }
+.crit { margin: 16px 0; scroll-margin-top: 96px; }
+.crit summary { padding: 16px 24px; font-size: 17px; font-weight: 700; color: var(--green); cursor: pointer; }
+.crit__body { padding: 0 24px 22px; line-height: 1.6; }
+.crit__body h3 { margin: 18px 0 6px; font-size: 17px; }
+.crit__body p { margin: 0 0 10px; max-width: 100ch; }
+.crit__body ul { margin: 0 0 10px; padding-left: 20px; list-style: disc; }
+.crit__body a { color: var(--green); text-decoration: underline; }
+.crit__scroll { overflow-x: auto; margin-bottom: 12px; }
+.crit__scroll td:first-child { min-width: 170px; }
+.crit__scroll .num { white-space: nowrap; }
+.crit__ex { padding: 12px 16px; border-left: 4px solid var(--green); border-radius: 8px; background: var(--green-soft); }
+@media (max-width: 640px) { .crit summary, .crit__body { padding-left: 16px; padding-right: 16px; } .crit__scroll td, .crit__scroll th { padding: 8px 6px; font-size: 13px; } .crit__scroll td:first-child { min-width: 96px; } }
