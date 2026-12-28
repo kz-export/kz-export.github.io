@@ -79,9 +79,10 @@
       var code = r[0];
       var sanc = SDB.codes[code];
       var prot = cc ? getProt(cc, code) : null;
-      var badge = sanc
-        ? el('span', { class: 'b-flag b-flag--sanc-med', text: 'Резерв: ' + sanc[1] })
-        : (prot ? el('span', { class: 'b-flag b-flag--prot-high', text: 'Барьер: ' + prot[2] }) : el('span', { class: 'b-flag b-flag--ok', text: 'Открыто' }));
+      var badge = el('div', { class: 'cell-flags' });
+      if (sanc) badge.appendChild(el('span', { class: 'b-flag b-flag--sanc-med', text: 'Резерв: ' + sanc[1] }));
+      if (prot) badge.appendChild(el('span', { class: 'b-flag b-flag--prot-high', 'data-hint': prot[2] + ' — ' + prot[3], text: 'Протекционистская политика ' + ({ '643': 'России', '860': 'Узбекистана', '112': 'Беларуси' }[cc] || 'страны-импортёра') }));
+      if (!sanc && !prot) badge.appendChild(el('span', { class: 'b-flag b-flag--ok', text: 'Открыто' }));
 
       if (mkt === 'ru' || mkt === 'uz') {
         var catLbl = r[2] === 'V' ? 'C' : (r[2] === 'A' ? 'A' : (r[2] === 'B' ? 'B' : 'D'));
