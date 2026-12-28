@@ -186,6 +186,9 @@ PROTECTIONISM = {
     ]
 }
 
+# Рынки, для которых санкции против РФ/РБ не учитываются (метки и балл)
+NO_SANCTION_MARKETS = {'860'}
+
 def get_protectionism(cc, code):
     rules = PROTECTIONISM.get(cc, [])
     for pref, lvl, label, note in rules:
@@ -484,7 +487,7 @@ def main():
         cat = item['cat']
         kzw = kzs.get(code, [0, 0, 0, 0])[1]
         lvl = pos_lvl.get(code, 'O')
-        sanc = get_sanction(code)
+        sanc = get_sanction(code) if cc not in NO_SANCTION_MARKETS else None
         prot = get_protectionism(cc, code)
 
         # 1. Market size & growth (0..35)
@@ -536,7 +539,7 @@ def main():
         prot_vol = 0
 
         for code, item in per_hs.items():
-            sanc = get_sanction(code)
+            sanc = get_sanction(code) if cc not in NO_SANCTION_MARKETS else None
             prot = get_protectionism(cc, code)
             if sanc:
                 sanc_cnt += 1
@@ -579,7 +582,7 @@ def main():
         # Merge unique curated list
         seen = set()
         curated = []
-        for bucket in (active[:110], reserve[:45], cat_d[:35], protected[:20]):
+        for bucket in (active[:155 if cc in NO_SANCTION_MARKETS else 110], reserve[:45], cat_d[:35], protected[:20]):
             for r in bucket:
                 if r[0] not in seen:
                     seen.add(r[0])
