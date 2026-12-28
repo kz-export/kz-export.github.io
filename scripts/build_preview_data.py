@@ -151,7 +151,7 @@ def get_sanction(code):
             'lvl': 'high',
             'tag': tier,
             'src': 'EU 833/2014 Прил. XL · US BIS 15 CFR Part 746 · Alta.ru',
-            'note': desc + ' — приоритетный санкционный список (CHPL, риск вторичных санкций OFAC; сохранено в резерве).'
+            'note': desc + ' — приоритетный санкционный список (CHPL, риск вторичных санкций OFAC).'
         }
     for pref, lvl, src, desc in SANCTION_PREFIXES:
         if code.startswith(pref):
@@ -159,7 +159,7 @@ def get_sanction(code):
                 'lvl': lvl,
                 'tag': 'ЕС импорт / контроль' if lvl == 'eu_imp' else ('Высокий риск' if lvl == 'high' else 'Ограничения РФ/РБ'),
                 'src': src,
-                'note': desc + ' — в санкционном резерве на случай смягчения/отмены ограничений.'
+                'note': desc + '.'
             }
     return None
 

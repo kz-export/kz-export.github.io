@@ -283,10 +283,10 @@
       if (name === 'Не классифицировано') return;
       isel.appendChild(el('option', { value: String(idx), selected: state.ind === String(idx), text: name.charAt(0) + name.slice(1).toLowerCase() }));
     });
-    var ssel = el('select', { 'aria-label': 'Санкционный фильтр', "data-hint": "Санкционные товары не исключаются, а сохраняются в резерве на случай отмены ограничений", onchange: function () { state.sanc = this.value; render(); } }, [
-      el('option', { value: 'all', selected: state.sanc === 'all', text: 'Все (вкл. санкц. резерв)' }),
+    var ssel = el('select', { 'aria-label': 'Санкционный фильтр', "data-hint": "Товары под санкциями не удалены из списка: их можно скрыть или показать отдельно", onchange: function () { state.sanc = this.value; render(); } }, [
+      el('option', { value: 'all', selected: state.sanc === 'all', text: 'Все (вкл. под санкциями)' }),
       el('option', { value: 'clean', selected: state.sanc === 'clean', text: 'Без санкций' }),
-      el('option', { value: 'reserve', selected: state.sanc === 'reserve', text: 'Только санкц. резерв' })
+      el('option', { value: 'reserve', selected: state.sanc === 'reserve', text: 'Только под санкциями' })
     ]);
     frag.appendChild(el('div', { class: 'toolbar' }, [
       el('label', null, ['Рынок', sel]),
@@ -298,7 +298,7 @@
     if (D.m) frag.appendChild(el('p', { class: 'note', "data-hint": "Зеркальные данные: импорт страны оценён по экспорту её партнёров", text: D.n + ' не публикует детальные данные об импорте: импорт оценён по экспорту стран-партнёров в ' + D.n.replace(/ия$/, 'ию') + ' (зеркальные данные).' }));
     frag.appendChild(tiles(D, I));
     ['A', 'B', 'V', 'D'].forEach(function (k) { frag.appendChild(catCard(D, k)); });
-    frag.appendChild(el('p', { class: 'small', text: 'Источники: импорт рынка — UN Comtrade, данные страны-импортёра (для зеркальных стран — экспорт партнёров), 2024–2025; поставки и экспорт Казахстана — БНС РК (СВОД), 2024–2025; санкционный резерв — Alta.ru, EU TARIC (Регл. 833/2014), US BIS 15 CFR Part 746, OFAC. ' +
+    frag.appendChild(el('p', { class: 'small', text: 'Источники: импорт рынка — UN Comtrade, данные страны-импортёра (для зеркальных стран — экспорт партнёров), 2024–2025; поставки и экспорт Казахстана — БНС РК (СВОД), 2024–2025; санкции — Alta.ru, EU TARIC (Регл. 833/2014), US BIS 15 CFR Part 746, OFAC. ' +
       'Категория D — товары, импортируемые рынком, по которым в Казахстане нет ни экспорта, ни действующего производства (потенциал создания новых производств / привлечения инвесторов).' }));
     root.replaceChildren(frag);
   }

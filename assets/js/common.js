@@ -239,7 +239,7 @@
       var s = marketSanc(cc, code), p = marketProt(cc, code), own = 'Протекционистская политика ' + POLICY[cc];
       var why = s ? s[2] + ' — ' + s[3] : '';
       if (s && s[0] === 'high') add('sanc-high', 'Риск вторичных санкций ЕС', s[1] + ' · ' + why);
-      else if (s && s[0] === 'eu_imp') add('sanc-eu', 'Резерв: ' + s[1], s[1] + ' · ' + why);
+      else if (s && s[0] === 'eu_imp') add('sanc-eu', 'Контроль импорта в ЕС', s[1] + ' · ' + why);
       else if (s && !p) add('sanc-med', 'Санкции ЕС/США против РФ и РБ', s[1] + ' · ' + why);
       if (p) add(p[1] === 'high' ? 'prot-high' : 'prot-med', own, p[2] + ' — ' + p[3] + (s ? ' Также санкции ЕС/США: ' + why : ''));
       else if (s && s[0] === 'med' && (cc === '643' || cc === '112')) add('prot-high', own, 'Основание: ограничения ЕС и США на поставки в РФ и РБ. ' + why);
