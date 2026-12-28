@@ -6,8 +6,7 @@
      3. uz        — Рынок Узбекистана (отдельный разбор, выборка, автопром и мукомолье)
      4. china_sub — Замещение поставок Китая в РФ, Узбекистан и страны ЦА
      5. china_eu  — Привлечение китайских производителей в РК → экспорт в ЕС-27
-     6. fish      — Спецблок: Рыбное филе (ТН ВЭД 0304)
-     7. method    — Санкционные списки (Alta.ru, TARIC, eCFR 746, OFAC, Adata) и бенчмарк Всемирного банка
+     6. method    — Санкционные списки (Alta.ru, TARIC, eCFR 746, OFAC, Adata) и бенчмарк Всемирного банка
    ============================================================ */
 (function () {
   'use strict';
@@ -28,7 +27,6 @@
     ['uz',        'Рынок Узбекистана', 'УЗ'],
     ['china_sub', 'Замещение Китая (РФ и ЦА)', 'КНР → КЗ'],
     ['china_eu',  'Локализация КНР → ЕС', 'FDI → ЕС'],
-    ['fish',      'Рыбное филе (0304)', 'Приоритет'],
     ['method',    'Санкции и Всемирный банк', 'Методика']
   ];
 
@@ -59,7 +57,7 @@
     ce_lvl: '',
     ce_sanc: 'all',
     ce_q: '',
-    // Tab 7: sanctions checker
+    // Tab 6: sanctions checker
     sanc_q: '854231'
   };
 
@@ -733,119 +731,7 @@
   }
 
   /* ============================================================
-     TAB 6: Спецблок — Рыбное филе (ТН ВЭД 0304)
-     ============================================================ */
-  function renderFish(root) {
-    var F = P.fish_fillet;
-    var kpis = el('div', { class: 'pr-kpis' }, [
-      kpi('Импорт ЕС-27 (HS 0304)', money(F.eu_total25), 'Рыбное филе, 2025 (UN Comtrade)'),
-      kpi('Поставки КЗ в ЕС-27', money(F.eu_kz25), 'По данным импортёров ЕС (БНС РК: ' + money(F.kz_world25) + ')', 'gold'),
-      kpi('Поставки Китая в ЕС-27', money(F.eu_cn25), 'Доля КНР в ЕС: ' + pct(F.eu_cn25 / F.eu_total25), 'blue'),
-      kpi('Импорт России (0304)', money(F.ru_total25), 'Поставки КЗ в РФ: ' + money(F.ru_kz25), 'purple'),
-      kpi('Импорт Узбекистана (0304)', money(F.uz_total25), 'Поставки КЗ в УЗ: ' + money(F.uz_kz25) + ' (свободная ниша)', 'warn')
-    ]);
-
-    var note = el('div', { class: 'pr-banner' }, [
-      el('b', { text: 'Почему рыбное филе (ТН ВЭД 0304) — приоритетное экспортное направление Казахстана: ' }),
-      'Казахстан уже доказал конкурентоспособность на премиальном рынке ЕС-27 (', el('b', { text: money(F.eu_kz25) }),
-      ' поставок по данным европейских импортёров, прежде всего филе пресноводной рыбы — судака, окуня, форели — в Германию, Нидерланды, Литву и Польшу). ',
-      'При общем объёме рынка ЕС ', el('b', { text: money(F.eu_total25) }), ' и практически нулевой доле КЗ в Узбекистане и низкой доле в РФ (', money(F.ru_kz25), '), ',
-      'масштабирование аквакультуры (УЗВ/садков), глубокой заморозки (IQF) и еврономеров перерабатывающих предприятий позволяет кратно нарастить несырьевой экспорт среднего передела.'
-    ]);
-
-    var canvas = el('canvas', { id: 'chartFishEu' });
-    var topBuyersTbl = el('table', { class: 'pr-table' });
-    topBuyersTbl.appendChild(el('thead', null, [el('tr', null, [th('Страна ЕС'), th('Импорт 0304, млн $', 'num'), th('КЗ, млн $', 'num'), th('Китай, млн $', 'num')])]));
-    var tbB = el('tbody');
-    F.top_eu_buyers.slice(0, 10).forEach(function (b) {
-      tbB.appendChild(el('tr', null, [
-        td(el('a', { href: 'markets.html?c=' + b.c, text: b.n })),
-        td(el('b', { text: mln(b.imp25) }), 'num'),
-        td(b.kz25 ? el('b', { style: 'color:var(--green)', text: mln(b.kz25) }) : '—', 'num'),
-        td(mln(b.cn25), 'num')
-      ]));
-    });
-    topBuyersTbl.appendChild(tbB);
-
-    var hsTbl = el('table', { class: 'pr-table' });
-    hsTbl.appendChild(el('thead', null, [el('tr', null, [
-      th('HS6'), th('Позиция рыбного филе (0304)'),
-      th('ЕС-27 2025, млн $', 'num'), th('Δ ЕС', 'num'),
-      th('КЗ → ЕС, млн $', 'num'), th('КНР → ЕС, млн $', 'num'),
-      th('РФ 2025, млн $', 'num'), th('УЗ 2025, млн $', 'num'), th('Экспорт КЗ в мир, млн $', 'num')
-    ])]));
-    var tbH = el('tbody');
-    F.by_hs6.forEach(function (r) {
-      tbH.appendChild(el('tr', null, [
-        td(codeLink(r[0])),
-        td(nameCell(r[0])),
-        td(el('b', { text: mln(r[3]) }), 'num'),
-        td(U.deltaEl(r[2], r[3]), 'num'),
-        td(r[4] ? el('b', { style: 'color:var(--green)', text: mln(r[4]) }) : '—', 'num'),
-        td(mln(r[5]), 'num'),
-        td(mln(r[6]), 'num'),
-        td(mln(r[8]), 'num'),
-        td(mln(r[9]), 'num')
-      ]));
-    });
-    hsTbl.appendChild(tbH);
-
-    var csvBtn = el('button', {
-      class: 'btn btn--outline btn--sm', type: 'button', text: 'Скачать CSV (0304)',
-      onclick: function () {
-        U.downloadCsv('rybnoe_file_0304.csv',
-          ['HS6', 'Название (EN)', 'ЕС 2024, $', 'ЕС 2025, $', 'КЗ→ЕС 2025, $', 'КНР→ЕС 2025, $', 'РФ 2025, $', 'КЗ→РФ 2025, $', 'УЗ 2025, $', 'Экспорт КЗ мир 2025, $'],
-          F.by_hs6);
-      }
-    });
-
-    root.replaceChildren(
-      kpis,
-      note,
-      el('div', { class: 'pr-grid2' }, [
-        el('section', { class: 'card' }, [
-          el('div', { class: 'card__head' }, [el('div', { class: 'card__title', text: 'Крупнейшие покупатели рыбного филе в ЕС-27 (2025)' })]),
-          el('div', { class: 'card__body' }, [el('div', { class: 'pr-chart-box' }, [canvas])])
-        ]),
-        el('section', { class: 'card' }, [
-          el('div', { class: 'card__head' }, [el('div', { class: 'card__title', text: 'Топ-10 стран ЕС и присутствие Казахстана' })]),
-          el('div', { class: 'card__body card__body--flush pr-table-wrap' }, [topBuyersTbl])
-        ])
-      ]),
-      el('section', { class: 'card' }, [
-        el('div', { class: 'card__head' }, [
-          el('div', null, [
-            el('div', { class: 'card__title', text: 'Детализация по кодам ТН ВЭД 0304 (рыбное филе и прочее мясо рыбы)' }),
-            el('div', { class: 'card__sub', text: 'Все подпозиции группы 0304 по данным UN Comtrade и БНС РК (2024–2025)' })
-          ]),
-          csvBtn
-        ]),
-        el('div', { class: 'card__body card__body--flush pr-table-wrap' }, [hsTbl])
-      ])
-    );
-
-    if (window.Chart) {
-      var top8 = F.top_eu_buyers.slice(0, 8);
-      charts.push(new Chart(canvas.getContext('2d'), {
-        type: 'bar',
-        data: {
-          labels: top8.map(function (b) { return b.n; }),
-          datasets: [
-            { label: 'Общий импорт 0304 (млн $)', data: top8.map(function (b) { return +(b.imp25 / 1e6).toFixed(1); }), backgroundColor: '#cbd5e1', borderRadius: 5 },
-            { label: 'Поставки КЗ (млн $)', data: top8.map(function (b) { return +(b.kz25 / 1e6).toFixed(1); }), backgroundColor: '#00803d', borderRadius: 5 }
-          ]
-        },
-        options: {
-          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { position: 'top' } },
-          scales: { x: { beginAtZero: true } }
-        }
-      }));
-    }
-  }
-
-  /* ============================================================
-     TAB 7: Санкционные списки (Alta, TARIC, eCFR 746, OFAC, Adata)
+     TAB 6: Санкционные списки (Alta, TARIC, eCFR 746, OFAC, Adata)
             и Бенчмарк аналитических продуктов Всемирного банка
      ============================================================ */
   function renderMethod(root) {
@@ -868,7 +754,7 @@
       ]) : '';
 
       if (code.length < 6) {
-        resBox.replaceChildren(el('p', { class: 'small', text: 'Введите 6-значный код ТН ВЭД (например: 854231 — микросхемы CHPL, 848210 — подшипники, 020714 — мясо птицы, 870323 — автомобили, 110100 — мука, 030489 — рыбное филе).' }), links);
+        resBox.replaceChildren(el('p', { class: 'small', text: 'Введите 6-значный код ТН ВЭД (например: 854231 — микросхемы CHPL, 848210 — подшипники, 020714 — мясо птицы, 870323 — автомобили, 110100 — мука).' }), links);
         return;
       }
       var title = ruName(code) + (enName(code) ? ' · ' + enName(code) : '');
@@ -893,7 +779,7 @@
       type: 'search', value: qCode, placeholder: 'Код HS6 (напр. 854231)',
       oninput: function () { updateChecker(this.value); }
     });
-    var presets = [['854231', 'CHPL 854231'], ['848210', 'Подшипники 848210'], ['020714', 'Птица РФ 020714'], ['870323', 'Авто УЗ 870323'], ['110100', 'Мука УЗ 110100'], ['030489', 'Филе 030489']];
+    var presets = [['854231', 'CHPL 854231'], ['848210', 'Подшипники 848210'], ['020714', 'Птица РФ 020714'], ['870323', 'Авто УЗ 870323'], ['110100', 'Мука УЗ 110100']];
     var presetBtns = el('div', { class: 'pr-pills', style: 'margin:0' }, presets.map(function (pr) {
       return el('button', { type: 'button', class: 'pr-pill', text: pr[1], onclick: function () { inp.value = pr[0]; updateChecker(pr[0]); } });
     }));
@@ -981,7 +867,6 @@
     else if (state.tab === 'uz') renderCountryFocus(root, 'uz');
     else if (state.tab === 'china_sub') renderChinaSub(root);
     else if (state.tab === 'china_eu') renderChinaToEu(root);
-    else if (state.tab === 'fish') renderFish(root);
     else if (state.tab === 'method') renderMethod(root);
   }
 

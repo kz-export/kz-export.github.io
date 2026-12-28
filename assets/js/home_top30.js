@@ -124,8 +124,7 @@
       el('a', { class: 'btn btn--outline btn--sm', href: 'prospects.html?tab=ru', text: 'Рынок РФ' }),
       el('a', { class: 'btn btn--outline btn--sm', href: 'prospects.html?tab=uz', text: 'Рынок Узбекистана' }),
       el('a', { class: 'btn btn--outline btn--sm', href: 'prospects.html?tab=china_sub', text: 'Замещение Китая' }),
-      el('a', { class: 'btn btn--outline btn--sm', href: 'prospects.html?tab=china_eu', text: 'КНР → РК → ЕС' }),
-      el('a', { class: 'btn btn--outline btn--sm', href: 'prospects.html?tab=fish', text: 'Рыбное филе (0304)' })
+      el('a', { class: 'btn btn--outline btn--sm', href: 'prospects.html?tab=china_eu', text: 'КНР → РК → ЕС' })
     ]);
 
     root.replaceChildren(
