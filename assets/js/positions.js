@@ -15,12 +15,7 @@
   var GROUPS = [['eaeu', 'ЕАЭС (вкл. РФ)'], ['ca', 'Центральная Азия (вкл. УЗ)'], ['eu', 'Европейский союз']];
   var state = { c: null, f: { A: '', B: '', V: '', D: '' }, t: '', ind: '', sanc: 'all' };
   var SDB = window.SANCTIONS_DB || { codes: {}, protectionism: {} };
-  function getSanc(code) { return (window.SANCTIONS_DB && window.SANCTIONS_DB.codes && window.SANCTIONS_DB.codes[code]) || null; }
-  function getProt(cc, code) {
-    var list = (window.SANCTIONS_DB && window.SANCTIONS_DB.protectionism && window.SANCTIONS_DB.protectionism[cc]) || [];
-    for (var i = 0; i < list.length; i++) if (code.indexOf(list[i][0]) === 0) return list[i];
-    return null;
-  }
+  function getSanc(code) { return U.marketSanc(state.c, code); }
   function indOf(code) { var h = H[code]; return h ? h[2] : -1; }
   /* уровень передела (РЭЦ-2): R — сырьё; L, M, H — низкий, средний, высокий передел; O — прочие несырьевые */
   var LVL_NAME = { R: 'Сырьё (необработанный)', L: 'Низкий передел', M: 'Средний передел', H: 'Высокий передел', O: 'Прочие несырьевые' };
@@ -213,13 +208,7 @@
         tr.appendChild(td(pname(r[0]), 'cell-name'));
         tr.appendChild(td(subName(r[0]), 'cell-sub'));
         cols.forEach(function (x) { tr.appendChild(td(x[2](r), x[1])); });
-        var sc = getSanc(r[0]), pr = getProt(D.c, r[0]);
-        var fl = el('div', { class: 'cell-flags' });
-        if (sc && !(pr && sc[0] === 'med')) fl.appendChild(el('span', { class: 'b-flag ' + (sc[0] === 'high' ? 'b-flag--sanc-high' : 'b-flag--sanc-med'), 'data-hint': sc[1] + ' · ' + sc[2] + ' — ' + sc[3], text: (sc[0] === 'high' ? 'Риск вторичных санкций ЕС' : (sc[0] === 'med' ? 'Санкции ЕС/США против РФ и РБ' : 'Резерв: ' + sc[1])) }));
-        if (pr) fl.appendChild(el('span', { class: 'b-flag ' + (pr[1] === 'high' ? 'b-flag--prot-high' : 'b-flag--prot-med'), 'data-hint': pr[2] + ' — ' + pr[3] + (sc ? ' Также санкции ЕС/США: ' + sc[2] + ' — ' + sc[3] : ''), text: 'Протекционистская политика ' + ({ '643': 'России', '860': 'Узбекистана', '112': 'Беларуси' }[D.c] || 'страны-импортёра') }));
-        if (sc && !pr && sc[0] === 'med' && (D.c === '643' || D.c === '112')) fl.appendChild(el('span', { class: 'b-flag b-flag--prot-high', 'data-hint': 'Основание: ограничения ЕС и США на поставки в РФ и РБ. ' + sc[2] + ' — ' + sc[3], text: 'Протекционистская политика ' + (D.c === '643' ? 'России' : 'Беларуси') }));
-        if (!sc && !pr) fl.appendChild(el('span', { class: 'b-flag b-flag--ok', text: 'Открыто' }));
-        tr.appendChild(td(fl));
+        tr.appendChild(td(U.marketFlags(D.c, r[0])));
         tr.addEventListener('click', function () { toggleDetail(tr, r, D); });
         tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') toggleDetail(tr, r, D); });
         b.appendChild(tr);
@@ -302,9 +291,8 @@
     frag.appendChild(el('div', { class: 'toolbar' }, [
       el('label', null, ['Рынок', sel]),
       el('label', null, ['Отрасль', isel]),
-      el('label', null, ['Передел', tsel]),
-      el('label', null, ['Санкции', ssel])
-    ]));
+      el('label', null, ['Передел', tsel])
+    ].concat(U.sancApplies(state.c) ? [el('label', null, ['Санкции', ssel])] : [])));
     if (!D) { frag.appendChild(el('p', { class: 'empty', text: 'Загрузка…' })); root.replaceChildren(frag); return; }
     frag.appendChild(el('h2', { class: 'view-title', text: 'Товарные позиции Казахстана на рынке ' + D.gen + ' (A · B · C · D)' }));
     if (D.m) frag.appendChild(el('p', { class: 'note', "data-hint": "Зеркальные данные: импорт страны оценён по экспорту её партнёров", text: D.n + ' не публикует детальные данные об импорте: импорт оценён по экспорту стран-партнёров в ' + D.n.replace(/ия$/, 'ию') + ' (зеркальные данные).' }));
@@ -317,7 +305,7 @@
 
   var toMkt = location.hash === '#marketsSec';   // ссылка positions.html#marketsSec
   function choose(c) {
-    state.c = c; state.f = { A: '', B: '', V: '', D: '' };
+    state.c = c; if (!U.sancApplies(c)) state.sanc = 'all'; state.f = { A: '', B: '', V: '', D: '' };
     history.replaceState(null, '', '?c=' + c);
     document.dispatchEvent(new CustomEvent('pos:country', { detail: c }));   // тот же рынок — в блоке «Анализ по рынкам»
     render();

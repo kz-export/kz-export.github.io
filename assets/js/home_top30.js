@@ -18,11 +18,6 @@
 
   function ruName(c) { return H4[c.slice(0, 4)] || (H[c] ? H[c][1] : c); }
   function mln(v) { return v ? U.mln(v) : '—'; }
-  function getProt(cc, code) {
-    var list = (SDB.protectionism && SDB.protectionism[cc]) || [];
-    for (var i = 0; i < list.length; i++) if (code.indexOf(list[i][0]) === 0) return list[i];
-    return null;
-  }
 
   function render() {
     var mkt = state.mkt;
@@ -74,16 +69,10 @@
     }))]));
 
     var tb = el('tbody');
-    var cc = mkt === 'ru' ? '643' : (mkt === 'uz' ? '860' : null);
+    var cc = { ru: '643', uz: '860', kz_exp: null, eu: 'eu' }[mkt];
     shown.forEach(function (r, i) {
       var code = r[0];
-      var sanc = SDB.codes[code];
-      var prot = cc ? getProt(cc, code) : null;
-      var badge = el('div', { class: 'cell-flags' });
-      if (sanc && !(prot && sanc[0] === 'med')) badge.appendChild(el('span', { class: 'b-flag ' + (sanc[0] === 'high' ? 'b-flag--sanc-high' : 'b-flag--sanc-med'), 'data-hint': sanc[1] + ' · ' + sanc[2] + ' — ' + sanc[3], text: (sanc[0] === 'high' ? 'Риск вторичных санкций ЕС' : (sanc[0] === 'med' ? 'Санкции ЕС/США против РФ и РБ' : 'Резерв: ' + sanc[1])) }));
-      if (prot) badge.appendChild(el('span', { class: 'b-flag b-flag--prot-high', 'data-hint': prot[2] + ' — ' + prot[3] + (sanc ? ' Также санкции ЕС/США: ' + sanc[2] + ' — ' + sanc[3] : ''), text: 'Протекционистская политика ' + ({ '643': 'России', '860': 'Узбекистана', '112': 'Беларуси' }[cc] || 'страны-импортёра') }));
-      if (sanc && !prot && sanc[0] === 'med' && (cc === '643' || cc === '112')) badge.appendChild(el('span', { class: 'b-flag b-flag--prot-high', 'data-hint': 'Основание: ограничения ЕС и США на поставки в РФ и РБ. ' + sanc[2] + ' — ' + sanc[3], text: 'Протекционистская политика ' + (cc === '643' ? 'России' : 'Беларуси') }));
-      if (!sanc && !prot) badge.appendChild(el('span', { class: 'b-flag b-flag--ok', text: 'Открыто' }));
+      var badge = U.marketFlags(cc, code);
 
       if (mkt === 'ru' || mkt === 'uz') {
         var catLbl = r[2] === 'V' ? 'C' : (r[2] === 'A' ? 'A' : (r[2] === 'B' ? 'B' : 'D'));

@@ -211,7 +211,45 @@
     if (had) sel.focus({ preventScroll: true });
   }
 
+  /* ---------- Метки «Статус»: зависят от выбранного рынка ----------
+     cc: код страны, 'eu' — ЕС-27, null — экспорт в мир, массив — несколько рынков сразу.
+     Россия и Беларусь — санкции против них и своя защита рынка; ЕС — только контроль импорта ЕС;
+     остальные страны (Узбекистан, ЦА, Армения) — только своя защита рынка. */
+  var POLICY = { '643': 'России', '112': 'Беларуси', '860': 'Узбекистана' };
+  var NO_SANC = { '860': 1, '417': 1, '762': 1, '795': 1, '51': 1 };
+  function sancApplies(cc) { return !NO_SANC[cc]; }
+  function marketSanc(cc, code) {
+    var s = ((window.SANCTIONS_DB || {}).codes || {})[code] || null;
+    if (!s || cc === null || cc === '643' || cc === '112') return s;
+    return sancApplies(cc) && s[0] === 'eu_imp' ? s : null;
+  }
+  function marketProt(cc, code) {
+    var list = ((window.SANCTIONS_DB || {}).protectionism || {})[cc] || [];
+    for (var i = 0; i < list.length; i++) if (code.indexOf(list[i][0]) === 0) return list[i];
+    return null;
+  }
+  function marketFlags(ccs, code) {
+    var wrap = el('div', { class: 'cell-flags' }), seen = {};
+    function add(cls, text, hint) {
+      if (seen[text]) return;
+      seen[text] = 1;
+      wrap.appendChild(el('span', { class: 'b-flag b-flag--' + cls, 'data-hint': hint || null, text: text }));
+    }
+    (Array.isArray(ccs) ? ccs : [ccs]).forEach(function (cc) {
+      var s = marketSanc(cc, code), p = marketProt(cc, code), own = 'Протекционистская политика ' + POLICY[cc];
+      var why = s ? s[2] + ' — ' + s[3] : '';
+      if (s && s[0] === 'high') add('sanc-high', 'Риск вторичных санкций ЕС', s[1] + ' · ' + why);
+      else if (s && s[0] === 'eu_imp') add('sanc-eu', 'Резерв: ' + s[1], s[1] + ' · ' + why);
+      else if (s && !p) add('sanc-med', 'Санкции ЕС/США против РФ и РБ', s[1] + ' · ' + why);
+      if (p) add(p[1] === 'high' ? 'prot-high' : 'prot-med', own, p[2] + ' — ' + p[3] + (s ? ' Также санкции ЕС/США: ' + why : ''));
+      else if (s && s[0] === 'med' && (cc === '643' || cc === '112')) add('prot-high', own, 'Основание: ограничения ЕС и США на поставки в РФ и РБ. ' + why);
+    });
+    if (!wrap.children.length) add('ok', 'Открыто');
+    return wrap;
+  }
+
   window.Util = {
+    marketSanc: marketSanc, marketFlags: marketFlags, sancApplies: sancApplies,
     picker: picker, el: el, esc: esc, mln: mln, pct: pct, money: money, deltaEl: deltaEl, deltaText: deltaText, rankChart: rankChart,
     signClass: signClass, downloadCsv: downloadCsv, clickable: clickable, thHint: thHint,
     nf0: nf0, nf1: nf1, nf2: nf2

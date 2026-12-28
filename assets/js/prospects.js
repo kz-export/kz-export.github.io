@@ -130,31 +130,7 @@
     return el('span', { class: 'b-cat b-cat--' + cat, 'data-hint': hintMap[cat] || '', text: cat === 'V' ? 'C' : (cat === 'A' ? 'A' : (cat === 'B' ? 'B' : 'D')) });
   }
 
-  function flagsCell(code, cc) {
-    var wrap = el('div', { class: 'cell-flags' });
-    var s = getSanc(code);
-    var p = cc ? getProt(cc, code) : null;
-    if (s && !(p && s[0] === 'med')) {
-      var cls = s[0] === 'high' ? 'b-flag--sanc-high' : (s[0] === 'eu_imp' ? 'b-flag--sanc-eu' : 'b-flag--sanc-med');
-      wrap.appendChild(el('span', {
-        class: 'b-flag ' + cls,
-        'data-hint': s[1] + ' · ' + s[2] + ' — ' + s[3],
-        text: (s[0] === 'high' ? 'Риск вторичных санкций ЕС' : (s[0] === 'med' ? 'Санкции ЕС/США против РФ и РБ' : 'Резерв: ' + s[1]))
-      }));
-    }
-    if (p) {
-      wrap.appendChild(el('span', {
-        class: 'b-flag ' + (p[1] === 'high' ? 'b-flag--prot-high' : 'b-flag--prot-med'),
-        'data-hint': p[2] + ' — ' + p[3] + (s ? ' Также санкции ЕС/США: ' + s[2] + ' — ' + s[3] : ''),
-        text: 'Протекционистская политика ' + ({ '643': 'России', '860': 'Узбекистана', '112': 'Беларуси' }[cc] || 'страны-импортёра')
-      }));
-    }
-    if (s && !p && s[0] === 'med' && (cc === '643' || cc === '112')) wrap.appendChild(el('span', { class: 'b-flag b-flag--prot-high', 'data-hint': 'Основание: ограничения ЕС и США на поставки в РФ и РБ. ' + s[2] + ' — ' + s[3], text: 'Протекционистская политика ' + (cc === '643' ? 'России' : 'Беларуси') }));
-    if (!s && !p) {
-      wrap.appendChild(el('span', { class: 'b-flag b-flag--ok', text: 'Открыто' }));
-    }
-    return wrap;
-  }
+  function flagsCell(code, cc) { return U.marketFlags(cc, code); }
 
   function scoreBadge(sc) {
     var cls = sc >= 70 ? 'score-hi' : (sc >= 50 ? 'score-md' : 'score-lo');
@@ -223,10 +199,13 @@
       raw = state.t30_ind === 'all' ? P.eu.top30_overall : (P.eu.by_ind[state.t30_ind] || []);
     }
 
+    var isUzT = mkt === 'uz';
+    var mktCc = { ru: '643', uz: '860', kz_exp: null, eu: 'eu' }[mkt];
+    if (!U.sancApplies(mktCc)) state.t30_sanc = 'all';
     var filtered = raw.filter(function (r) {
       var code = r[0];
       var lvl = (mkt === 'ru' || mkt === 'uz') ? r[3] : r[2];
-      var sanc = getSanc(code);
+      var sanc = U.marketSanc(mktCc, code);
       if (state.t30_sanc === 'clean' && sanc) return false;
       if (state.t30_sanc === 'reserve' && !sanc) return false;
       if (state.t30_lvl === 'P' && lvl === 'R') return false;
@@ -259,7 +238,7 @@
         if (mkt === 'ru' || mkt === 'uz') {
           U.downloadCsv('top30_' + mkt + '_' + state.t30_ind + '.csv',
             ['#', 'HS6', 'Товар (РУ)', 'Товар (EN)', 'Отрасль', 'Категория', 'Передел', 'Импорт 2024, $', 'Импорт 2025, $', 'Китай 2025, $', 'КЗ 2025, $', 'Балл', 'Санкции', 'Протекционизм'],
-            filtered.map(function (r, i) { return [i+1, r[0], ruName(r[0]), enName(r[0]), shortInd(r[1]), r[2], LVL_LABEL[r[3]], r[4], r[5], r[6], r[7], r[9], r[10], r[11]]; }));
+            filtered.map(function (r, i) { return [i+1, r[0], ruName(r[0]), enName(r[0]), shortInd(r[1]), r[2], LVL_LABEL[r[3]], r[4], r[5], r[6], r[7], r[9], isUzT ? '' : r[10], r[11]]; }));
         } else if (mkt === 'kz_exp') {
           U.downloadCsv('top30_kz_export_' + state.t30_ind + '.csv',
             ['#', 'HS6', 'Товар (РУ)', 'Товар (EN)', 'Отрасль', 'Передел', 'Экспорт КЗ 2024, $', 'Экспорт КЗ 2025, $', 'Санкции'],
@@ -267,13 +246,13 @@
         } else {
           U.downloadCsv('top30_eu27_' + state.t30_ind + '.csv',
             ['#', 'HS6', 'Товар (РУ)', 'Товар (EN)', 'Отрасль', 'Передел', 'Импорт ЕС 2024, $', 'Импорт ЕС 2025, $', 'Китай→ЕС 2025, $', 'КЗ→ЕС 2025, $', 'Санкции'],
-            filtered.map(function (r, i) { return [i+1, r[0], ruName(r[0]), enName(r[0]), shortInd(r[1]), LVL_LABEL[r[2]], r[3], r[4], r[5], r[6], r[8]]; }));
+            filtered.map(function (r, i) { return [i+1, r[0], ruName(r[0]), enName(r[0]), shortInd(r[1]), LVL_LABEL[r[2]], r[3], r[4], r[5], r[6], r[8] === 'eu_imp' ? r[8] : '']; }));
         }
       }
     });
 
     var filters = el('div', { class: 'pr-filters' }, [
-      el('label', null, ['Санкции', sancSel]),
+      U.sancApplies(mktCc) ? el('label', null, ['Санкции', sancSel]) : '',
       el('label', null, ['Передел', lvlSel]),
       qInp,
       el('div', { class: 'pr-spacer' }, [csvBtn])
@@ -329,7 +308,7 @@
           td(U.deltaEl(r[3], r[4]), 'num'),
           td(mln(r[5]), 'num'),
           td(mln(r[6]), 'num'),
-          td(flagsCell(r[0], null))
+          td(flagsCell(r[0], 'eu'))
         ]));
       });
     }
@@ -374,9 +353,10 @@
       kpi('Импорт ' + D.gen + ' (2025)', money(D.imp25), D.m ? 'Зеркальные данные UN Comtrade' : 'Данные импортёра UN Comtrade'),
       kpi('Поставки Китая (2025)', money(D.cn25), 'Доля КНР: ' + pct(D.cn25 / D.imp25) + ' — потенциал замещения', 'gold'),
       kpi('Поставки Казахстана (2025)', money(D.kz25), 'Доля КЗ: ' + pct(D.kz25 / D.imp25), 'blue'),
-      kpi('Классификация A·B·C·D', D.cnt[0] + ' / ' + D.cnt[1] + ' / ' + D.cnt[2] + ' / ' + D.cnt[3], 'D (' + D.cnt[3] + ') — новые производства', 'purple'),
+      kpi('Классификация A·B·C·D', D.cnt[0] + ' / ' + D.cnt[1] + ' / ' + D.cnt[2] + ' / ' + D.cnt[3], 'D (' + D.cnt[3] + ') — новые производства', 'purple')
+    ].concat(isRu ? [
       kpi('Санкционный резерв', D.sanc_cnt + ' поз.', 'Импорт ' + money(D.sanc_vol) + ' · сохранены в резерве', 'warn')
-    ]);
+    ] : []));
 
     var barrierBanner = isRu
       ? el('div', { class: 'pr-banner pr-banner--warn' }, [
@@ -395,11 +375,11 @@
 
     var modes = [
       ['all', 'Вся выборка (' + D.curated.length + ')'],
-      ['active', 'Активные (без санкций и барьеров)'],
+      ['active', isRu ? 'Активные (без санкций и барьеров)' : 'Активные (без барьеров)'],
       ['catD', 'Новые производства (Категория D)'],
       ['reserve', 'Санкционный резерв (на случай отмены)'],
       ['prot', isRu ? 'Защищённые отрасли РФ (мясо птицы и др.)' : 'Защищённые отрасли РУз (автопром, мука)']
-    ];
+    ].filter(function (m) { return isRu || m[0] !== 'reserve'; });
     var modeBar = el('div', { class: 'pr-pills' }, modes.map(function (m) {
       return el('button', {
         type: 'button',
@@ -411,7 +391,7 @@
 
     var list = D.curated.filter(function (r) {
       var mode = state[modeKey];
-      if (mode === 'active' && (r[10] || r[11])) return false;
+      if (mode === 'active' && ((isRu && r[10]) || r[11])) return false;
       if (mode === 'catD' && r[2] !== 'D') return false;
       if (mode === 'reserve' && !r[10]) return false;
       if (mode === 'prot' && !r[11]) return false;
@@ -444,7 +424,7 @@
         U.downloadCsv('vyborka_' + key + '_' + state[modeKey] + '.csv',
           ['#', 'HS6', 'Товар (РУ)', 'Товар (EN)', 'Отрасль', 'Категория', 'Передел', 'Импорт 2024, $', 'Импорт 2025, $', 'Китай 2025, $', 'КЗ в страну 2025, $', 'Экспорт КЗ в мир 2025, $', 'Балл', 'Санкции', 'Протекционизм', 'Главный поставщик'],
           list.map(function (r, i) {
-            return [i+1, r[0], ruName(r[0]), enName(r[0]), shortInd(r[1]), CAT_NAME[r[2]], LVL_LABEL[r[3]], r[4], r[5], r[6], r[7], r[8], r[9], r[10] ? 'Резерв (' + r[10] + ')' : 'Нет', r[11] || 'Нет', r[12]];
+            return [i+1, r[0], ruName(r[0]), enName(r[0]), shortInd(r[1]), CAT_NAME[r[2]], LVL_LABEL[r[3]], r[4], r[5], r[6], r[7], r[8], r[9], isRu && r[10] ? 'Резерв (' + r[10] + ')' : 'Нет', r[11] || 'Нет', r[12]];
           }));
       }
     });
@@ -454,7 +434,7 @@
       th('#'), th('Код HS6'), th('Товар'), th('Отрасль'), th('Кат.'),
       th('Импорт 2025, млн $', 'num'), th('Δ', 'num'),
       th('Китай 2025, млн $', 'num'), th('КЗ 2025, млн $', 'num'),
-      th('КЗ в мир, млн $', 'num'), th('Балл', 'num'), th('Санкции / барьеры')
+      th('КЗ в мир, млн $', 'num'), th('Балл', 'num'), th(isRu ? 'Санкции / барьеры' : 'Барьеры')
     ])]));
     var tb = el('tbody');
     list.slice(0, 80).forEach(function (r, i) {
@@ -493,7 +473,7 @@
         el('div', { class: 'card__head' }, [
           el('div', null, [
             el('div', { class: 'card__title', text: 'Конкретная выборка перспективных товаров для рынка ' + D.gen }),
-            el('div', { class: 'card__sub', text: 'Показано ' + Math.min(80, list.length) + ' из ' + list.length + ' позиций · критерии: объём/рост импорта, поставки Китая, производство в КЗ (или новое пр-во D), санкции и протекционизм' })
+            el('div', { class: 'card__sub', text: 'Показано ' + Math.min(80, list.length) + ' из ' + list.length + ' позиций · критерии: объём/рост импорта, поставки Китая, производство в КЗ (или новое пр-во D), ' + (isRu ? 'санкции и ' : '') + 'протекционизм' })
           ])
         ]),
         el('div', { class: 'card__body card__body--flush pr-table-wrap' }, [tbl])
@@ -518,11 +498,13 @@
       );
     }));
 
+    var csSanc = state.cs_mkt === 'all' || state.cs_mkt === 'ru';   // санкции относятся только к поставкам в РФ
+    if (!csSanc && state.cs_ready === 'reserve') state.cs_ready = 'all';
     var list = CS.items.filter(function (r) {
       if (state.cs_mkt === 'ru' && r[5] <= 0) return false;
       if (state.cs_mkt === 'uz' && r[6] <= 0) return false;
       if (state.cs_mkt === 'ca3' && r[7] <= 0) return false;
-      if (state.cs_ready === 'quick' && (r[11] < 1000000 || r[12])) return false;
+      if (state.cs_ready === 'quick' && (r[11] < 1000000 || (csSanc && r[12]))) return false;
       if (state.cs_ready === 'catD' && r[3] !== 'D') return false;
       if (state.cs_ready === 'reserve' && !r[12]) return false;
       if (state.cs_ind !== '' && String(r[1]) !== state.cs_ind) return false;
@@ -543,10 +525,10 @@
     ]);
     var readySel = el('select', { onchange: function () { state.cs_ready = this.value; render(); } }, [
       el('option', { value: 'all', selected: state.cs_ready === 'all', text: 'Все товары (вкл. новые пр-ва и резерв)' }),
-      el('option', { value: 'quick', selected: state.cs_ready === 'quick', text: 'Быстрые победы (КЗ уже экспортирует ≥$1 млн, без санкций)' }),
+      el('option', { value: 'quick', selected: state.cs_ready === 'quick', text: 'Быстрые победы (КЗ уже экспортирует ≥$1 млн' + (csSanc ? ', без санкций)' : ')') }),
       el('option', { value: 'catD', selected: state.cs_ready === 'catD', text: 'Новые производства (Категория D)' }),
       el('option', { value: 'reserve', selected: state.cs_ready === 'reserve', text: 'Санкционный резерв' })
-    ]);
+    ].filter(function (o) { return csSanc || o.value !== 'reserve'; }));
     var indSel = el('select', { onchange: function () { state.cs_ind = this.value; render(); } },
       [el('option', { value: '', selected: state.cs_ind === '', text: 'Все отрасли' })].concat(
         [6, 4, 3, 10, 5, 7, 8, 2, 0, 9, 1].map(function (i) {
@@ -562,7 +544,7 @@
       onclick: function () {
         U.downloadCsv('zameschenie_kitaya_ru_ca.csv',
           ['HS6', 'Товар', 'Отрасль', 'Кат.', 'Китай всего (РФ+ЦА), $', 'Китай→РФ, $', 'Китай→УЗ, $', 'Китай→КГ/ТЖ/ТМ, $', 'КЗ→РФ, $', 'КЗ→УЗ, $', 'КЗ в мир, $', 'Санкции'],
-          list.map(function (r) { return [r[0], ruName(r[0]), shortInd(r[1]), r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[11], r[12]]; }));
+          list.map(function (r) { return [r[0], ruName(r[0]), shortInd(r[1]), r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[11], csSanc ? r[12] : '']; }));
       }
     });
 
@@ -574,7 +556,7 @@
     ])]));
     var tb = el('tbody');
     list.slice(0, 80).forEach(function (r, i) {
-      var ccFlag = state.cs_mkt === 'uz' ? '860' : '643';
+      var ccFlag = { ru: '643', uz: '860', ca3: ['417', '762', '795'] }[state.cs_mkt] || [].concat(r[5] > 0 ? '643' : [], r[6] > 0 ? '860' : [], '417');
       tb.appendChild(el('tr', null, [
         td(String(i + 1), 'small'),
         td(codeLink(r[0])),
