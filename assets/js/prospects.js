@@ -19,7 +19,7 @@
   (C.H || []).forEach(function (h) { H[h[0]] = h; });
 
   var LVL_LABEL = { R: 'Сырьё', L: 'Низкий передел', M: 'Средний передел', H: 'Высокий передел', O: 'Прочие' };
-  var CAT_NAME = { A: 'A (рост)', B: 'B (новый рынок)', V: 'C (новый товар)', D: 'D (новое пр-во)' };
+  var CAT_NAME = { A: 'A (рост действующих экспортных поставок)', B: 'B (новые экспортные рынки)', V: 'C (вывод на экспорт производимой продукции)', D: 'D (новые производства: с нуля / локализация)' };
 
   var TABS = [
     ['top30',     'ТОП-30 по отраслям', '11 отраслей'],
@@ -120,9 +120,9 @@
 
   function catBadge(cat) {
     var hintMap = {
-      A: 'Категория A: Казахстан уже поставляет на этот рынок (рост действующих поставок)',
-      B: 'Категория B: Казахстан экспортирует в другие страны, но сюда ещё не поставляет',
-      V: 'Категория C: товар производится в Казахстане, но пока не экспортируется',
+      A: 'Категория A: Казахстан уже поставляет на этот рынок (рост действующих экспортных поставок)',
+      B: 'Категория B: Казахстан экспортирует в другие страны, но сюда ещё не поставляет (новые экспортные рынки)',
+      V: 'Категория C: товар производится в Казахстане, но пока не экспортируется (вывод на экспорт производимой продукции)',
       D: 'Категория D: нет ни экспорта, ни действующего производства в КЗ — потенциал создания нового производства / привлечения инвесторов'
     };
     return el('span', { class: 'b-cat b-cat--' + cat, 'data-hint': hintMap[cat] || '', text: cat === 'V' ? 'C' : (cat === 'A' ? 'A' : (cat === 'B' ? 'B' : 'D')) });
@@ -374,7 +374,7 @@
     var modes = [
       ['all', 'Вся выборка (' + D.curated.length + ')'],
       ['active', isRu ? 'Активные (без санкций и барьеров)' : 'Активные (без барьеров)'],
-      ['catD', 'Новые производства (Категория D)'],
+      ['catD', 'Новые производства (с нуля / локализация) — категория D'],
       ['reserve', 'Товары под санкциями'],
       ['prot', isRu ? 'Защищённые отрасли РФ (мясо птицы и др.)' : 'Защищённые отрасли РУз (автопром, мука)']
     ].filter(function (m) { return isRu || m[0] !== 'reserve'; });
@@ -407,10 +407,10 @@
       ));
     var catSel = el('select', { onchange: function () { state[catKey] = this.value; render(); } }, [
       el('option', { value: '', selected: !state[catKey], text: 'Все категории (A·B·C·D)' }),
-      el('option', { value: 'A', selected: state[catKey] === 'A', text: 'A — рост поставок' }),
-      el('option', { value: 'B', selected: state[catKey] === 'B', text: 'B — новые рынки' }),
-      el('option', { value: 'V', selected: state[catKey] === 'V', text: 'C — новые товары' }),
-      el('option', { value: 'D', selected: state[catKey] === 'D', text: 'D — новые производства' })
+      el('option', { value: 'A', selected: state[catKey] === 'A', text: 'A — рост действующих экспортных поставок' }),
+      el('option', { value: 'B', selected: state[catKey] === 'B', text: 'B — новые экспортные рынки' }),
+      el('option', { value: 'V', selected: state[catKey] === 'V', text: 'C — вывод на экспорт производимой продукции' }),
+      el('option', { value: 'D', selected: state[catKey] === 'D', text: 'D — новые производства (с нуля / локализация)' })
     ]);
     var qInp = el('input', {
       type: 'search', placeholder: 'Поиск: код HS6 или слово…', value: state[qKey],
@@ -524,7 +524,7 @@
     var readySel = el('select', { onchange: function () { state.cs_ready = this.value; render(); } }, [
       el('option', { value: 'all', selected: state.cs_ready === 'all', text: 'Все товары (вкл. новые пр-ва и под санкциями)' }),
       el('option', { value: 'quick', selected: state.cs_ready === 'quick', text: 'Быстрые победы (КЗ уже экспортирует ≥$1 млн' + (csSanc ? ', без санкций)' : ')') }),
-      el('option', { value: 'catD', selected: state.cs_ready === 'catD', text: 'Новые производства (Категория D)' }),
+      el('option', { value: 'catD', selected: state.cs_ready === 'catD', text: 'Новые производства (с нуля / локализация) — категория D' }),
       el('option', { value: 'reserve', selected: state.cs_ready === 'reserve', text: 'Товары под санкциями' })
     ].filter(function (o) { return csSanc || o.value !== 'reserve'; }));
     var indSel = el('select', { onchange: function () { state.cs_ind = this.value; render(); } },
