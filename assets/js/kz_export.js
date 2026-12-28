@@ -141,7 +141,7 @@
     if (!f) return true;
     if (/^\d+$/.test(f)) return h.indexOf(f) === 0;
     var n = D().N[h] || [];
-    return (n.join(' ') + ' ' + h).toLowerCase().indexOf(f) >= 0;
+    return (n.join(' ') + ' ' + h + ' ' + U.syn(h)).toLowerCase().indexOf(f) >= 0;
   }
 
   function populateGoods() {
@@ -581,7 +581,7 @@
           var A = window.KZ_EXPORT_ALL, P = window.KZO2, k = yi(yr()), f = $('ovHsFilter').value.toLowerCase();
           csvYears('kz_export_hs6_' + yr() + '.csv', ['Код HS6', 'Товар', 'Подотрасль'],
             A.hs.filter(function (h) {
-              return !f || h[0].indexOf(f) >= 0 || A.N[h[1]].toLowerCase().indexOf(f) >= 0 || h[2].toLowerCase().indexOf(f) >= 0;
+              return !f || h[0].indexOf(f) >= 0 || (A.N[h[1]] + ' ' + U.syn(h[0])).toLowerCase().indexOf(f) >= 0 || h[2].toLowerCase().indexOf(f) >= 0;
             }).map(function (h) { return [[h[0], A.N[h[1]], h[2]], h.slice(3)]; }), P.tot[k] * 1000);
         });
       });
@@ -679,7 +679,7 @@
     var P = window.KZO2; if (!P || !$('ovHsBody')) return;
     var y = yr(), k = yi(y), p = k ? y - 1 : null, t = P.tot[k], f = ($('ovHsFilter').value || '').toLowerCase();
     var all = P.hs.filter(function (h) { return h[3 + k] > 0; }).sort(function (a, b) { return b[3 + k] - a[3 + k]; }).slice(0, 30);
-    var rows = all.filter(function (h) { return !f || h[0].indexOf(f) >= 0 || h[1].toLowerCase().indexOf(f) >= 0 || h[2].toLowerCase().indexOf(f) >= 0; });
+    var rows = all.filter(function (h) { return !f || h[0].indexOf(f) >= 0 || (h[1] + ' ' + U.syn(h[0])).toLowerCase().indexOf(f) >= 0 || h[2].toLowerCase().indexOf(f) >= 0; });
     var mx = all.length ? all[0][3 + k] / t * 100 : 1;
     $('ovHsSub').textContent = 'Крупнейшие товарные позиции экспорта Казахстана в ' + y + ' году · показано 30 из ' + U.nf0.format(P.nHS[k]);
     $('ovHsPrev').textContent = (p || '—') + ', млн $'; $('ovHsCur').textContent = y + ', млн $';

@@ -139,7 +139,7 @@
     if (!q) return true;
     q = q.trim().toLowerCase();
     if (!q) return true;
-    return code.indexOf(q) === 0 || (ruName(code) + ' ' + enName(code)).toLowerCase().indexOf(q) !== -1;
+    return code.indexOf(q) === 0 || (ruName(code) + ' ' + enName(code) + ' ' + U.syn(code)).toLowerCase().indexOf(q) !== -1;
   }
 
   function th(t, cls, hint) { return el('th', { class: cls || null, text: t, 'data-hint': hint || null }); }

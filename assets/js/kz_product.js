@@ -40,7 +40,7 @@
       var r = H[i], ok;
       if (digits) ok = r[0].indexOf(t) === 0;
       else {
-        var hay = (r[1] + ' ' + COMMON.SUB[r[3]] + ' ' + COMMON.IND[r[2]] + ' ' + (COMMON.H4[r[0].slice(0, 4)] || '')).toLowerCase();
+        var hay = (r[1] + ' ' + COMMON.SUB[r[3]] + ' ' + COMMON.IND[r[2]] + ' ' + (COMMON.H4[r[0].slice(0, 4)] || '') + ' ' + Util.syn(r[0])).toLowerCase();
         ok = t.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
       }
       if (ok) out.push(r);

@@ -382,7 +382,7 @@
       state.filter = filterInput.value;
       var rows = list.filter(function (r) {
         var h = H[r[0]];
-        return !term || h[0].indexOf(term) === 0 || (h[1] + ' ' + SUB[h[3]]).toLowerCase().indexOf(term) >= 0;
+        return !term || h[0].indexOf(term) === 0 || (h[1] + ' ' + ruName(h) + ' ' + U.syn(h[0]) + ' ' + SUB[h[3]]).toLowerCase().indexOf(term) >= 0;
       });
       counter.textContent = 'Показано ' + rows.length + ' из ' + list.length;
       var t = el('table', { class: 'table' });
@@ -452,7 +452,7 @@
       var r = H[i], ok;
       if (digits) ok = r[0].indexOf(t) === 0;
       else {
-        var hay = (r[1] + ' ' + SUB[r[3]] + ' ' + IND[r[2]] + ' ' + (H4[r[0].slice(0, 4)] || '')).toLowerCase();
+        var hay = (r[1] + ' ' + SUB[r[3]] + ' ' + IND[r[2]] + ' ' + (H4[r[0].slice(0, 4)] || '') + ' ' + U.syn(r[0])).toLowerCase();
         ok = t.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
       }
       if (ok) { out.push(i); if (out.length >= 60) break; }
@@ -465,7 +465,7 @@
     var frag = document.createDocumentFragment();
     frag.appendChild(el('h2', { class: 'view-title', text: 'Товары: «' + text + '»' }));
     if (!res.length) {
-      frag.appendChild(el('p', { class: 'empty', text: 'Ничего не найдено. Введите код HS (например 870380 или 0306) либо слова из названия на английском (wine, medicaments) или название подотрасли по-русски.' }));
+      frag.appendChild(el('p', { class: 'empty', text: 'Ничего не найдено. Введите код HS (например 870380 или 0306) либо слово из названия на русском или английском (феррохром, wine, medicaments) или название подотрасли по-русски.' }));
     } else {
       frag.appendChild(el('p', { class: 'lead', text: 'Найдено ' + (res.length >= 60 ? '60+' : res.length) + '. Выберите товар, чтобы увидеть, какие рынки его ввозят.' }));
       var ul = el('ul', { class: 'results' });

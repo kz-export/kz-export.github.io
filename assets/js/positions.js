@@ -186,7 +186,7 @@
   function matches(code, q) {
     if (!q) return true;
     if (code.indexOf(q) === 0) return true;
-    return (ruName(code) + ' ' + enName(code) + ' ' + subName(code)).toLowerCase().indexOf(q) !== -1;
+    return (ruName(code) + ' ' + enName(code) + ' ' + subName(code) + ' ' + U.syn(code)).toLowerCase().indexOf(q) !== -1;
   }
 
   function catCard(D, k) {

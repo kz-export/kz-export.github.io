@@ -176,7 +176,7 @@
     var f = (filter || '').toLowerCase(), t = D.tot[k];
     var all = topHS();
     var rows = all.filter(function (h) {
-      return !f || h[0].indexOf(f) >= 0 || h[1].toLowerCase().indexOf(f) >= 0 || h[2].toLowerCase().indexOf(f) >= 0;
+      return !f || h[0].indexOf(f) >= 0 || (h[1] + ' ' + Util.syn(h[0])).toLowerCase().indexOf(f) >= 0 || h[2].toLowerCase().indexOf(f) >= 0;
     });
     var mx = all.length ? pct(all[0][3 + k], t) : 1;
     openCode = null;
@@ -323,7 +323,7 @@
     var f = document.getElementById('hsFilter').value.toLowerCase();
     csvAll('kz_import_hs6_' + Y() + '.csv', ['Код HS6', 'Товар', 'Подотрасль'],
       A.hs.filter(function (h) {
-        return !f || h[0].indexOf(f) >= 0 || A.N[h[1]].toLowerCase().indexOf(f) >= 0 || h[2].toLowerCase().indexOf(f) >= 0;
+        return !f || h[0].indexOf(f) >= 0 || (A.N[h[1]] + ' ' + Util.syn(h[0])).toLowerCase().indexOf(f) >= 0 || h[2].toLowerCase().indexOf(f) >= 0;
       }).map(function (h) { return [[h[0], A.N[h[1]], h[2]], h.slice(3)]; }));
   });
   renderAll();

@@ -238,7 +238,7 @@
     function draw() {
       var rows = list.slice().sort(function (a, b) { return b[1 + y] - a[1 + y]; }).filter(function (r) {
         if (!f) return true;
-        var h = H[r[0]]; var hay = (r[0] + ' ' + (H4[r[0].slice(0, 4)] || '') + ' ' + (h ? h[1] : X.F[r[0]] || '')).toLowerCase();
+        var h = H[r[0]]; var hay = (r[0] + ' ' + (H4[r[0].slice(0, 4)] || '') + ' ' + (h ? h[1] : X.F[r[0]] || '') + ' ' + U.syn(r[0])).toLowerCase();
         return hay.indexOf(f) >= 0;
       });
       var t = el('table', { class: 'table' });
@@ -273,7 +273,7 @@
           var o = kind === 'kz' ? 1 : (ext ? 4 : 1), f = state[key].trim().toLowerCase();
           var rows = (kind === 'kz' ? F.k : F.p).filter(function (r) {
             if (!f) return true;
-            return (r[0] + ' ' + ruOf(r[0], F.F) + ' ' + enOf(r[0], F.F)).toLowerCase().indexOf(f) >= 0;
+            return (r[0] + ' ' + ruOf(r[0], F.F) + ' ' + enOf(r[0], F.F) + ' ' + U.syn(r[0])).toLowerCase().indexOf(f) >= 0;
           }).sort(function (a, b) { return b[o + y] - a[o + y]; });
           return rows.map(function (r, i) {
             var head = [r[o + y] > 0 ? i + 1 : '', r[0], ruOf(r[0], F.F), enOf(r[0], F.F)];
@@ -406,7 +406,7 @@
           var r = list[i], code = r[0];
           var ok = digits ? code.indexOf(qv) === 0 :
             words.every(function (w) {
-              var hay = (code + ' ' + ruOf(code) + ' ' + enOf(code)).toLowerCase();
+              var hay = (code + ' ' + ruOf(code) + ' ' + enOf(code) + ' ' + U.syn(code)).toLowerCase();
               return hay.indexOf(w) >= 0;
             });
           if (ok) hits.push({ ei: ei, E: E, r: r });
