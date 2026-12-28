@@ -215,7 +215,7 @@
         cols.forEach(function (x) { tr.appendChild(td(x[2](r), x[1])); });
         var sc = getSanc(r[0]), pr = getProt(D.c, r[0]);
         var fl = el('div', { class: 'cell-flags' });
-        if (sc) fl.appendChild(el('span', { class: 'b-flag ' + (sc[0] === 'high' ? 'b-flag--sanc-high' : 'b-flag--sanc-med'), 'data-hint': sc[2] + ' — ' + sc[3], text: 'Резерв: ' + sc[1] }));
+        if (sc) fl.appendChild(el('span', { class: 'b-flag ' + (sc[0] === 'high' ? 'b-flag--sanc-high' : 'b-flag--sanc-med'), 'data-hint': sc[1] + ' · ' + sc[2] + ' — ' + sc[3], text: (/CHPL/.test(sc[1] + sc[2]) ? 'Риск вторичных санкций ЕС' : 'Резерв: ' + sc[1]) }));
         if (pr) fl.appendChild(el('span', { class: 'b-flag ' + (pr[1] === 'high' ? 'b-flag--prot-high' : 'b-flag--prot-med'), 'data-hint': pr[2] + ' — ' + pr[3], text: 'Протекционистская политика ' + ({ '643': 'России', '860': 'Узбекистана', '112': 'Беларуси' }[D.c] || 'страны-импортёра') }));
         if (!sc && !pr) fl.appendChild(el('span', { class: 'b-flag b-flag--ok', text: 'Открыто' }));
         tr.appendChild(td(fl));

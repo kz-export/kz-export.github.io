@@ -138,8 +138,8 @@
       var cls = s[0] === 'high' ? 'b-flag--sanc-high' : (s[0] === 'eu_imp' ? 'b-flag--sanc-eu' : 'b-flag--sanc-med');
       wrap.appendChild(el('span', {
         class: 'b-flag ' + cls,
-        'data-hint': s[2] + ' — ' + s[3],
-        text: 'Резерв: ' + s[1]
+        'data-hint': s[1] + ' · ' + s[2] + ' — ' + s[3],
+        text: (/CHPL/.test(s[1] + s[2]) ? 'Риск вторичных санкций ЕС' : 'Резерв: ' + s[1])
       }));
     }
     if (p) {
