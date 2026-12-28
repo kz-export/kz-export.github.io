@@ -570,6 +570,14 @@
       priced(sup, kV(v, y), kK(v, y));
     });
     rows.sort(function (a, b) { return b.usd - a.usd; });
+    // поставки Казахстана в разбивке по регионам: ЕС, ЦА, ЕАЭС
+    var byReg = GROUPS.map(function (g) {
+      var a = { n: g[2], usd: 0, kg: 0 };
+      rows.forEach(function (r) { if (inReg(r.x, g[0])) { a.usd += r.usd; a.kg += r.kg; } });
+      return a;
+    });
+    var both = rows.filter(function (r) { return regionsOf(r.x).length > 1; }).map(function (r) { return r.x.n; });   // Кыргызстан: и ЦА, и ЕАЭС
+    function regSum(v) { return U.mln(v) === U.mln(0) || v < 50000 ? 'менее 0,1 млн $' : U.mln(v) + ' млн $'; }
     var pW = wk > 0 ? wy / (wk / 1000) : 0;   // цена всего экспорта КЗ в мир
     var pKZ = priceOf(sup), pAll = priceOf(R.all), reg = R[state.region], yr = state.year;
 
@@ -581,7 +589,7 @@
       kpi('Экспорт Казахстана в мир, ' + yr, wy ? U.mln(wy) + ' млн $' : '—',
         (wk ? tons(wk) + ' т · ' : '') + (dW === null ? (WP || WN ? '' : 'нет экспорта') : (dW >= 0 ? '+' : '') + U.nf1.format(dW * 100) + dLbl),
         dW === null ? '' : (dW >= 0 ? 'pos' : 'neg')),
-      kpi('Поставки Казахстана на рынки ЕС, ЦА, ЕАЭС', sup.usd ? U.mln(sup.usd) + ' млн $' : '—', sup.kg ? tons(sup.kg) + ' т' : ''),
+      kpi('Поставки Казахстана на рынки ЕС, ЦА, ЕАЭС', sup.usd ? U.mln(sup.usd) + ' млн $' : '—', (sup.kg ? tons(sup.kg) + ' т' : '') + (sup.usd ? (sup.kg ? ' · ' : '') + byReg.map(function (a) { return a.n + ': ' + (a.usd ? regSum(a.usd) : '—'); }).join(' · ') : '')),
       kpi('Цена экспорта Казахстана, $ за тонну', fmtPrice(pW || pKZ), '', 'gold'),
       kpi('Доля Казахстана в импорте трёх регионов', R.all.base ? U.pct(R.all.kz / R.all.base) : '—', R.all.base ? 'из ' + U.mln(R.all.base) + ' млн $' : '')
     ]));
@@ -623,6 +631,9 @@
     } else {
       P.push('В ' + yr + ' году Казахстан экспортировал этот товар в мир на ' + (wy ? U.mln(wy) + ' млн $' : 'небольшую сумму') +
         (sup.usd ? ', из них на рынки ЕС, ЦА и ЕАЭС пришло ' + U.mln(sup.usd) + ' млн $' + (sup.kg ? ' (' + tons(sup.kg) + ' т)' : '') : ', но на рынки ЕС, ЦА и ЕАЭС не поставлял') + '.');
+      if (sup.usd) P.push('По регионам: ' + byReg.map(function (a) {
+        return a.n + ' — ' + (a.usd ? regSum(a.usd) + (a.kg ? ' (' + tons(a.kg) + ' т)' : '') : 'поставок нет');
+      }).join('; ') + '.' + (both.length ? ' ' + both.join(' и ') + ' входит и в ЦА, и в ЕАЭС, поэтому учтён в обоих регионах, а в общей сумме — один раз.' : ''));
       var pCmp = pW || pKZ;
       if (pCmp && pAll) {
         var d = pCmp / pAll - 1;
