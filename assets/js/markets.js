@@ -368,7 +368,7 @@
 
     frag.appendChild(el('div', { class: 'grid-2 grid-market' }, [
       card('Откуда везут', 'Десять крупнейших поставщиков в ' + state.year + '. Нажмите на страну, чтобы увидеть, что именно она поставляет.', t1, true),
-      card('Что везут', 'Структура импорта по промышленности, ' + state.year + (p ? ' (поставщик — ' + P[p][0] + ')' : '') + '. Классификация СВОД.', Charts.indBox())
+      card('Что везут', 'Структура импорта по промышленности, ' + state.year + (p ? ' (поставщик — ' + P[p][0] + ')' : '') + '. Нажмите на отрасль — откроется ТОП-10 поставщиков.', Charts.indBox())
     ]));
 
     /* Какие товары */
@@ -426,7 +426,20 @@
     frag.appendChild(productsCard);
     drawTable();
     view.replaceChildren(frag);
-    Charts.indDraw(ind, total);   // диаграмма рисуется, когда карточка уже на странице
+    var pick = function (i) {   // отрасль → ТОП-10 поставщиков страны (по всем поставщикам, выбранный подсвечен)
+      IndustryView.open({ ind: i, list: IndustryView.names(ind.slice().sort(function (a, b) { return b[1] - a[1]; }).map(function (r) { return r[0]; })), mode: 'm', where: x.n, year: state.year, years: [2023, 2024, 2025],
+        sel: p ? P[p][0] : null, note: x.m ? 'Зеркальные данные: импорт оценён по экспорту других стран.' : null,
+        get: function (key) {
+          var by = {}, t = [0, 0, 0];
+          D.I.forEach(function (r) {
+            if (String(r[2]) !== key) return;
+            var j = [1, 2, 0][r[1] > 1000 ? yi(r[1]) : r[1]];   // 2024, 2025, 2023 → место в ряду 2023–2025
+            if (r[0] === 0) t[j] += r[3]; else (by[r[0]] = by[r[0]] || [P[r[0]][0], 0, 0, 0])[j + 1] += r[3];
+          });
+          return IndustryView.pack(Object.keys(by).map(function (q) { return by[q]; }), t);
+        } });
+    };
+    Charts.indDraw(ind, total, pick);   // диаграмма рисуется, когда карточка уже на странице
     if (keepY != null) { window.scrollTo({ top: keepY, behavior: 'instant' }); keepY = null; }
   }
 

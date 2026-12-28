@@ -589,6 +589,16 @@
     }).catch(function () {});
   }
 
+  /* отрасль → ТОП-10 стран (data/indc_kz.js) */
+  function pickInd(name) {
+    var P = window.KZO2, k = yi(yr());
+    IndustryView.open({ ind: name, list: P.ind.filter(function (r) { return r[k + 1] > 0; }).sort(function (a, b) { return b[k + 1] - a[k + 1]; }).map(function (r) { return [r[0], r[0]]; }),
+      mode: 'x', where: 'Казахстан', year: YRS[k], years: YRS,
+      get: function (key) {
+        var t = P.ind.filter(function (r) { return r[0] === key; })[0].slice(1).map(function (v) { return v * 1e6; });
+        return IndustryView.load('data/indc_kz.js').then(function () { return IndustryView.unpack(INDC_KZ.P, INDC_KZ.X[key], t); });
+      } });
+  }
   function drawOverview() {
     var P = window.KZO2, O = window.KZO;
     if (!P || !O || !$('ovBuyBody')) return;
@@ -602,13 +612,13 @@
       kpi('Товарных позиций', U.nf0.format(P.nHS[k]), 'кодов HS6');
     $('ovDashTitle').textContent = 'Дашборд экспорта · ' + y;
     $('ovBuyChartSub').textContent = 'Доля в общем экспорте ' + y + ' года';
-    $('ovIndChartSub').textContent = 'Классификация СВОД, экспорт ' + y;
+    $('ovIndChartSub').textContent = 'Экспорт ' + y + '. Нажмите на отрасль — откроется ТОП-10 стран';
     var used = 0, items = srt.slice(0, 10).map(function (r, i) { var pp = Math.round(r[k + 1] / t * 1000) / 10; used += pp; return { name: r[0], value: pp, color: PAL_S[i] }; });
     items.push({ name: 'Остальные', value: Math.max(0, Math.round((100 - used) * 10) / 10), color: PAL_S[10] });
     Charts.doughnut('chartBuyers', 'legendBuyers', items, { cutout: '62%' });
     Charts.doughnut('chartInd', 'legendInd', P.ind.slice().sort(function (a, b) { return b[k + 1] - a[k + 1]; }).map(function (r, i) {
       return { name: r[0], value: Math.round(r[k + 1] / t * 1000) / 10, color: PAL_I[i] };
-    }), { cutout: '62%' });
+    }), { cutout: '62%', onPick: function (i) { pickInd(P.ind.slice().sort(function (a, b) { return b[k + 1] - a[k + 1]; })[i][0]); } });
 
     Charts.bar('chartExpYears', YRS.map(String), P.tot.map(function (v) { return Math.round(v / 10) / 100; }),
       YRS.map(function (yy, i) { return i === k ? '#003318' : '#00803d'; }), ' млрд $', { labels: 2 });
@@ -637,6 +647,7 @@
       return '<tr><td><span class="rank ' + (RANK[i] || '') + '">' + (i + 1) + '</span></td><td>' + esc(r[0]) + '</td>' +
         '<td class="num"><strong>' + fmt1(r[k + 1]) + '</strong></td><td>' + ovBar(Math.round(r[k + 1] / t * 1000) / 10, imx) + '</td></tr>';
     }).join('');
+    Charts.pickable($('ovIndBody').children, function (i) { pickInd(irows[i][0]); });
 
     // кто и что покупает
     var ovYear = String(y);

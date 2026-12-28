@@ -284,3 +284,33 @@ body > .site-footer { flex-shrink: 0; }
   .kpi { box-shadow: none !important; border: 1px solid #ddd !important; }
   a { text-decoration: none; color: inherit; }
 }
+
+/* ---------- Окно «Отрасль → страны» (industry.js) ---------- */
+.indv { width: min(820px, calc(100vw - 24px)); max-height: calc(100vh - 32px); margin: auto; padding: 0; border: 0; border-radius: var(--r-md); background: var(--white); color: var(--text); box-shadow: 0 24px 70px rgba(0, 26, 12, .35); overflow: auto; }
+.indv::backdrop { background: rgba(0, 26, 12, .5); }
+.indv__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 20px 24px 10px; }
+.indv__title { margin: 0; font-size: 21px; line-height: 1.25; }
+.indv__sub { margin: 5px 0 0; font-size: 13.5px; color: var(--muted); }
+.indv__close { flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--chip); font-size: 24px; line-height: 1; color: var(--text); cursor: pointer; }
+.indv__close:hover { background: var(--green-soft); }
+.indv__pick { display: flex; align-items: center; gap: 10px; padding: 4px 24px 14px; font-size: 13.5px; color: var(--muted); }
+.indv__pick select { min-width: 0; max-width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--white); font: inherit; color: var(--text); }
+.indv__body { overflow-x: auto; }
+.indv__body .table { width: 100%; }
+.indv__body .table th, .indv__body .table td { padding-top: 8px; padding-bottom: 8px; }
+.indv__body .indv__n { width: 34px; color: var(--muted); }
+.indv__body .indv__barcell { width: 20%; }
+.indv__body .table td.name { white-space: nowrap; }
+.indv__bar { display: block; height: 10px; border-radius: 3px; background: var(--green); }
+.indv__body tr.is-kz td { background: #fff6dc; }
+.indv__body tr.is-sel td { background: var(--green-soft); }
+.indv__body tr.indv__rest td { background: #faf9f6; }
+.indv__body tr.indv__total td { font-weight: 700; background: var(--bg); }
+.indv__note { margin: 0; padding: 12px 24px 18px; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 620px) { .indv__body .table td.name { white-space: normal; } .indv__body .indv__prev { display: none; } .indv__body .table th, .indv__body .table td { padding-left: 8px; padding-right: 8px; font-size: 13px; } .indv__body .table th { font-size: 10px; } .indv__body .indv__barcell { display: none; } .indv__head, .indv__pick, .indv__note { padding-left: 16px; padding-right: 16px; } }
+/* отрасль, на которую можно нажать */
+.is-pick { cursor: pointer; border-radius: 6px; }
+.is-pick:hover, .is-pick:focus-visible { background: var(--green-soft); }
+.is-pick > .ind-go::after, .legend__item.is-pick .legend__name::after { content: '\00a0›'; color: var(--green); font-weight: 700; }
+.ind-more { margin-left: 10px; padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); font: 600 12px/1.5 inherit; font-family: inherit; color: var(--green); cursor: pointer; white-space: nowrap; }
+.ind-more:hover { background: var(--green-soft); }

@@ -1,7 +1,7 @@
 /* ============================================================
    charts.js — обёртки над Chart.js для страниц Казахстана
    Charts.doughnut(canvasId, legendId, items, opts)
-        items: [{ name, value, color, highlight? }]
+        items: [{ name, value, color, highlight? }]; opts.onPick(i) — клик по сектору или строке списка
    Charts.bar(canvasId, labels, values, colors, tooltipSuffix, opts)
         opts.labels: N — подписать значения над столбцами (N знаков после запятой)
    Требует подключённый Chart.js (CDN).
@@ -42,6 +42,8 @@
       options: {
         cutout: opts.cutout || '64%',
         maintainAspectRatio: false,
+        onClick: opts.onPick ? function (e, a) { if (a.length) opts.onPick(a[0].index); } : undefined,
+        onHover: opts.onPick ? function (e, a) { e.native.target.style.cursor = a.length ? 'pointer' : ''; } : undefined,
         plugins: {
           legend: { display: false },
           tooltip: { callbacks: { label: function (c) { return ' ' + (items[c.dataIndex].tip || c.label + ': ' + c.parsed.toLocaleString('ru') + '%'); } } }
@@ -57,6 +59,16 @@
         '<span class="legend__pct">' + Util.esc(Number(i.value).toLocaleString('ru')) + '%</span></li>';
     }).join('');
     ul.innerHTML = html;
+    if (opts.onPick) pickable(ul.children, opts.onPick);
+  }
+  /* строки списка, на которые можно нажать мышью или клавишей Enter */
+  function pickable(rows, fn) {
+    Array.prototype.forEach.call(rows, function (r, i) {
+      r.classList.add('is-pick'); r.tabIndex = 0; r.setAttribute('role', 'button');
+      r.setAttribute('data-hint', 'Показать ТОП-10 стран этой отрасли');
+      r.addEventListener('click', function () { fn(i); });
+      r.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(i); } });
+    });
   }
 
   // подписи значений над столбцами (без наведения)
@@ -110,7 +122,7 @@
     d.innerHTML = '<div class="ind-split__chart"><canvas id="chartInd" role="img" aria-label="Структура по отраслям"></canvas></div><ul class="ind-list" id="indList"></ul>';
     return d;
   }
-  function indDraw(rows, total) {
+  function indDraw(rows, total, onPick) {   // onPick(номер отрасли) — клик по отрасли
     var ul = document.getElementById('indList'); if (!ul) return;
     var list = rows.filter(function (r) { return r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
     if (!list.length || !(total > 0)) { ul.parentNode.innerHTML = '<p class="empty">Нет данных за этот год.</p>'; return; }
@@ -120,11 +132,13 @@
       var pct = sh < 0.0005 ? '<0,1%' : Util.pct(sh);
       return { name: n, value: sh * 100, color: IND_PAL[r[0]] || '#d5d2cd', pct: pct, mln: Util.mln(r[1]), tip: n + ': ' + Util.mln(r[1]) + ' млн $ · ' + pct };
     });
-    doughnut('chartInd', null, items, { cutout: '62%' });
+    var pick = onPick && function (i) { onPick(list[i][0]); };
+    doughnut('chartInd', null, items, { cutout: '62%', onPick: pick });
     ul.innerHTML = '<li class="ind-list__head"><span></span><span>Промышленность</span><span>млн $</span><span>Доля</span></li>' + items.map(function (i) {
-      return '<li><span class="ind-list__dot" style="background:' + i.color + '"></span><span>' + Util.esc(i.name.replace(/(ая) (отрасль|промышленность)$/, '$1').replace('Деревообрабатывающая', 'Деревообраба\u00adтывающая')) + '</span><span>' + i.mln + '</span><b>' + Util.esc(i.pct) + '</b></li>';
+      return '<li><span class="ind-list__dot" style="background:' + i.color + '"></span><span class="ind-go">' + Util.esc(i.name.replace(/(ая) (отрасль|промышленность)$/, '$1').replace('Деревообрабатывающая', 'Деревообраба\u00adтывающая')) + '</span><span>' + i.mln + '</span><b>' + Util.esc(i.pct) + '</b></li>';
     }).join('');
+    if (pick) pickable(Array.prototype.slice.call(ul.children, 1), pick);
   }
 
-  window.Charts = { doughnut: doughnut, bar: bar, indBox: indBox, indDraw: indDraw };
+  window.Charts = { doughnut: doughnut, bar: bar, pickable: pickable, indBox: indBox, indDraw: indDraw };
 })();

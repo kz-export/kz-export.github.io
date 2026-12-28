@@ -61,6 +61,15 @@
     return D.sup.slice().sort(function (a, b) { return b[k + 1] - a[k + 1]; }).slice(0, 10);
   }
   function inds() { return D.ind.slice().sort(function (a, b) { return b[k + 1] - a[k + 1]; }); }
+  /* отрасль → ТОП-10 стран (data/indc_kz.js) */
+  function pickInd(name) {
+    IndustryView.open({ ind: name, list: D.ind.filter(function (r) { return r[k + 1] > 0; }).sort(function (a, b) { return b[k + 1] - a[k + 1]; }).map(function (r) { return [r[0], r[0]]; }),
+      mode: 'm', where: 'Казахстан', year: YRS[k], years: YRS,
+      get: function (key) {
+        var t = D.ind.filter(function (r) { return r[0] === key; })[0].slice(1).map(function (v) { return v * 1e6; });
+        return IndustryView.load('data/indc_kz.js').then(function () { return IndustryView.unpack(INDC_KZ.P, INDC_KZ.M[key], t); });
+      } });
+  }
   function renderCharts() {
     var t = D.tot[k], top = topSup(), used = 0;
     var items = top.map(function (s, i) { var p = pct(s[k + 1], t); used += p; return { name: s[0], value: p, color: PALETTE_SUPPLIERS[i] }; });
@@ -68,7 +77,7 @@
     Charts.doughnut('chartSuppliers', 'legendSuppliers', items, { cutout: '62%' });
     Charts.doughnut('chartIndustry', 'legendIndustry', inds().map(function (s, i) {
       return { name: s[0], value: pct(s[k + 1], t), color: PALETTE_INDUSTRY[i] };
-    }), { cutout: '62%' });
+    }), { cutout: '62%', onPick: function (i) { pickInd(inds()[i][0]); } });
     Charts.bar('chartYears', YRS.map(String), D.tot.map(function (v) { return Math.round(v / 10) / 100; }),
       YRS.map(function (y, i) { return i === k ? '#003318' : '#00803d'; }), ' млрд $', { labels: 2 });
   }
@@ -99,6 +108,7 @@
         '<td class="num"><strong>' + fmt(r[k + 1]) + '</strong></td>' +
         '<td>' + barCell(pct(r[k + 1], t), max, color) + '</td></tr>';
     }).join('');
+    Charts.pickable(document.getElementById('industryBody').children, function (i) { pickInd(rows[i][0]); });
   }
 
   /* ---------- Поставщики товара (по клику на строку топ-30) ---------- */
@@ -217,7 +227,7 @@
     var y = Y(), p = k ? YRS[k - 1] : null;
     setText('dashTitle', 'Дашборд импорта · ' + y);
     setText('supChartSub', 'Доля в общем импорте ' + y + ' года');
-    setText('indChartSub', 'Классификация СВОД, импорт ' + y);
+    setText('indChartSub', 'Импорт ' + y + '. Нажмите на отрасль — откроется ТОП-10 стран');
     setText('supSub', 'Топ-10 крупнейших экспортёров в Казахстан в ' + y + ' году · поставки за ' + YRS[0] + '–' + YRS[YRS.length - 1] + ', млн $');
     setText('indSub', 'Распределение по отраслям промышленности (СВОД), ' + y);
     setText('indCur', y + ', млн $');

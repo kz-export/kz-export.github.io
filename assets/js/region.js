@@ -8,6 +8,8 @@
   'use strict';
   var U = window.Util, el = U.el;
   var GEN = { eu: 'Европейского союза', ca: 'Центральной Азии', eaeu: 'ЕАЭС', all: 'трёх регионов' };
+  var GN = { eu: 'Европейский союз', ca: 'Центральная Азия', eaeu: 'ЕАЭС', all: 'три региона вместе' };
+  function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   var TX = {
     m: { what: 'Импорт', gen: 'импорта', file: 'import', who: 'Поставщиков', from: 'Откуда везут', fromSub: 'Десять крупнейших поставщиков ', open: 'Нажмите на страну, чтобы открыть её поставщиков, структуру и товары HS6.' },
     x: { what: 'Экспорт', gen: 'экспорта', file: 'export', who: 'Покупателей', from: 'Куда везут', fromSub: 'Десять крупнейших покупателей ', open: 'Нажмите на страну, чтобы открыть её покупателей, структуру и товары HS6.' }
@@ -54,7 +56,7 @@
   }
 
   /* таблица отрасль → подотрасли с раскрытием */
-  function treeTable(T, st, heads, cells) {
+  function treeTable(T, st, heads, cells, onPick) {
     var t = el('table', { class: 'table reg-tree' }), b = el('tbody');
     t.appendChild(el('thead', null, [el('tr', null, heads)]));
     T.forEach(function (g) {
@@ -64,7 +66,10 @@
         st[g.i] = !st[g.i]; btn.setAttribute('aria-expanded', String(st[g.i]));
         subs.forEach(function (r) { r.hidden = !st[g.i]; });
       });
-      tr.appendChild(td(btn, 'name')); cells(g).forEach(function (c) { tr.appendChild(c); }); b.appendChild(tr);
+      var nm = td(btn, 'name');
+      if (onPick) nm.appendChild(el('button', { type: 'button', class: 'ind-more', text: 'Страны', 'aria-label': 'Страны отрасли: ' + ind(g.i), 'data-hint': 'Показать ТОП-10 стран этой отрасли',
+        onclick: function (e) { e.stopPropagation(); onPick(g.i); } }));
+      tr.appendChild(nm); cells(g).forEach(function (c) { tr.appendChild(c); }); b.appendChild(tr);
       g.subs.forEach(function (s) {
         var r = el('tr', { class: 'reg-sub' }, [td(sub(s.s), 'name')].concat(cells(s, true)));
         r.hidden = !st[g.i]; subs.push(r); b.appendChild(r);
@@ -113,8 +118,20 @@
     })));
     frag.appendChild(el('div', { class: 'grid-2 grid-market' }, [
       card(t9.from, t9.fromSub + W + ' в ' + o.year + ' (сумма по всем странам).', st, true),
-      card('Что везут', 'Структура ' + t9.gen + ' ' + W + ' по промышленности, ' + o.year + '. Классификация СВОД.', Charts.indBox())]));
+      card('Что везут', 'Структура ' + t9.gen + ' ' + W + ' по промышленности, ' + o.year + (o.mode === 'x' && !window.INDC_X_READY ? '. Классификация СВОД.' : '. Нажмите на отрасль — откроется ТОП-10 стран.'), Charts.indBox())]));
     frag.appendChild(card(all3 ? 'Страны по регионам' : 'Страны региона', t9.open + (all3 ? (o.mode === 'x' ? ' Строка региона открывает регион в целом. Кыргызстан показан в Центральной Азии.' : ' Кыргызстан показан и в Центральной Азии, и в ЕАЭС, но в общей сумме учтён один раз.') : ''), o.table, true));
+
+    /* клик по отрасли → ТОП-10 стран; файлы data/indc_m.js, data/indc_x.js, без Кыргызстана — отдельный набор */
+    var ik = (o.mode === 'x' ? 'r:' : '') + o.reg + (o.reg !== 'eu' && o.codes.indexOf('417') < 0 ? '-417' : '') + (o.mode === 'x' ? '|' + o.scope : '');
+    var can = o.mode !== 'x' || window.INDC_X_READY;   // для экспорта — когда есть data/indc_x.js
+    var pick = can && function (i) {
+      IndustryView.open({ ind: i, list: IndustryView.names(T.map(function (g) { return g.i; })), mode: o.mode === 'x' ? 'x' : 'm',
+        where: cap1(GN[o.reg]) + (ext ? ', за пределы ' + (all3 ? 'своих блоков' : 'блока') : ''), year: o.year, years: [2023, 2024, 2025],
+        get: function (key) {
+          var f = o.mode === 'x' ? 'INDC_X' : 'INDC_M', tt = T.filter(function (g) { return String(g.i) === key; })[0].v.slice(Q).map(function (v) { return v * 1e3; });
+          return IndustryView.load('data/' + f.toLowerCase() + '.js').then(function () { return IndustryView.unpack(window[f].P, (window[f].R[ik] || {})[key], tt); });
+        } });
+    };
 
     /* отрасли и подотрасли */
     var iw = el('div');
@@ -123,10 +140,10 @@
         function (x, isSub) {
           return [td(el('i', { class: 'mini' + (isSub ? ' reg-mini' : ''), style: 'width:' + Math.max(1, x.v[yc] / T[0].v[yc] * 100) + '%' }), 'bar-cell'),
             td(mln(x.v[Q]), 'num'), td(mln(x.v[Q + 1]), 'num'), td(mln(x.v[Q + 2]), 'num'), td(U.deltaEl(x.v[Q + 1], x.v[Q + 2]), 'num'), td(U.deltaEl(x.v[Q], x.v[Q + 2]), 'num'), td(U.pct(x.v[yc] / t), 'num')];
-        }));
+        }, pick));
     }
     drawInd();
-    var ic = card('Отрасли и подотрасли, ' + o.year, 'Нажмите на отрасль, чтобы раскрыть её подотрасли. Доля — от всего ' + t9.gen + ' ' + W + '.', iw, true,
+    var ic = card('Отрасли и подотрасли, ' + o.year, 'Нажмите на отрасль, чтобы раскрыть её подотрасли' + (can ? ', или на «Страны», чтобы увидеть ТОП-10 стран' : '') + '. Доля — от всего ' + t9.gen + ' ' + W + '.', iw, true,
       el('div', { class: 'reg-tools' }, [allBtn(T, open, drawInd), csvBtn(function () {
         var rows = [];
         T.forEach(function (g) { g.subs.forEach(function (s) { rows.push([ind(g.i), sub(s.s)].concat(s.v.map(function (v) { return v * 1000; }))); }); });
@@ -134,7 +151,7 @@
       })]));
     ic.id = 'regInd'; frag.appendChild(ic);
     view.replaceChildren(frag);
-    Charts.indDraw(T.map(function (g) { return [g.i, g.v[yc] * 1e3]; }), t * 1e3);
+    Charts.indDraw(T.map(function (g) { return [g.i, g.v[yc] * 1e3]; }), t * 1e3, pick);
   }
 
   window.RegionView = { draw: draw };
