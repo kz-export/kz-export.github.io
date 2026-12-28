@@ -134,7 +134,7 @@
     var wrap = el('div', { class: 'cell-flags' });
     var s = getSanc(code);
     var p = cc ? getProt(cc, code) : null;
-    if (s) {
+    if (s && !(p && s[0] === 'med')) {
       var cls = s[0] === 'high' ? 'b-flag--sanc-high' : (s[0] === 'eu_imp' ? 'b-flag--sanc-eu' : 'b-flag--sanc-med');
       wrap.appendChild(el('span', {
         class: 'b-flag ' + cls,
@@ -145,7 +145,7 @@
     if (p) {
       wrap.appendChild(el('span', {
         class: 'b-flag ' + (p[1] === 'high' ? 'b-flag--prot-high' : 'b-flag--prot-med'),
-        'data-hint': p[2] + ' — ' + p[3],
+        'data-hint': p[2] + ' — ' + p[3] + (s ? ' Также санкции ЕС/США: ' + s[2] + ' — ' + s[3] : ''),
         text: 'Протекционистская политика ' + ({ '643': 'России', '860': 'Узбекистана', '112': 'Беларуси' }[cc] || 'страны-импортёра')
       }));
     }

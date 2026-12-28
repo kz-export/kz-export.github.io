@@ -80,8 +80,8 @@
       var sanc = SDB.codes[code];
       var prot = cc ? getProt(cc, code) : null;
       var badge = el('div', { class: 'cell-flags' });
-      if (sanc) badge.appendChild(el('span', { class: 'b-flag ' + (sanc[0] === 'high' ? 'b-flag--sanc-high' : 'b-flag--sanc-med'), 'data-hint': sanc[1] + ' · ' + sanc[2] + ' — ' + sanc[3], text: (/CHPL/.test(sanc[1] + sanc[2]) ? 'Риск вторичных санкций ЕС' : 'Резерв: ' + sanc[1]) }));
-      if (prot) badge.appendChild(el('span', { class: 'b-flag b-flag--prot-high', 'data-hint': prot[2] + ' — ' + prot[3], text: 'Протекционистская политика ' + ({ '643': 'России', '860': 'Узбекистана', '112': 'Беларуси' }[cc] || 'страны-импортёра') }));
+      if (sanc && !(prot && sanc[0] === 'med')) badge.appendChild(el('span', { class: 'b-flag ' + (sanc[0] === 'high' ? 'b-flag--sanc-high' : 'b-flag--sanc-med'), 'data-hint': sanc[1] + ' · ' + sanc[2] + ' — ' + sanc[3], text: (/CHPL/.test(sanc[1] + sanc[2]) ? 'Риск вторичных санкций ЕС' : 'Резерв: ' + sanc[1]) }));
+      if (prot) badge.appendChild(el('span', { class: 'b-flag b-flag--prot-high', 'data-hint': prot[2] + ' — ' + prot[3] + (sanc ? ' Также санкции ЕС/США: ' + sanc[2] + ' — ' + sanc[3] : ''), text: 'Протекционистская политика ' + ({ '643': 'России', '860': 'Узбекистана', '112': 'Беларуси' }[cc] || 'страны-импортёра') }));
       if (!sanc && !prot) badge.appendChild(el('span', { class: 'b-flag b-flag--ok', text: 'Открыто' }));
 
       if (mkt === 'ru' || mkt === 'uz') {
